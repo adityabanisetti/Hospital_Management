@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Menu, Plus, X } from 'lucide-react'
 
@@ -50,22 +51,22 @@ function Navbar() {
 
         {/* Desktop Action Buttons */}
         <div className="hidden lg:flex items-center gap-3">
-          <motion.a
-            href="#cta"
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.98 }}
-            className="px-4 py-2 text-sm font-semibold text-[#0F172A] hover:text-[#0F766E] rounded-xl border border-slate-200 hover:border-[#0F766E]/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
-          >
-            Login
-          </motion.a>
-          <motion.a
-            href="#how-it-works"
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.98 }}
-            className="px-5 py-2.5 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-xl shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
-          >
-            Get Started
-          </motion.a>
+          <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.98 }}>
+            <Link
+              to="/login"
+              className="inline-block px-4 py-2 text-sm font-semibold text-[#0F172A] hover:text-[#0F766E] rounded-xl border border-slate-200 hover:border-[#0F766E]/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+            >
+              Login
+            </Link>
+          </motion.div>
+          <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.98 }}>
+            <Link
+              to="/register"
+              className="inline-block px-5 py-2.5 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-xl shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
+            >
+              Get Started
+            </Link>
+          </motion.div>
         </div>
 
         {/* Mobile Menu Toggle Button */}
@@ -109,20 +110,20 @@ function Navbar() {
               ))}
 
               <div className="pt-3 mt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2.5">
-                <a
-                  href="#cta"
+                <Link
+                  to="/login"
                   onClick={closeMenu}
                   className="w-full text-center px-4 py-2.5 text-sm font-semibold text-[#0F172A] border border-slate-200 rounded-xl hover:border-[#0F766E]/40 transition-colors"
                 >
                   Login
-                </a>
-                <a
-                  href="#how-it-works"
+                </Link>
+                <Link
+                  to="/register"
                   onClick={closeMenu}
                   className="w-full text-center px-4 py-2.5 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-xl shadow-sm transition-colors"
                 >
                   Get Started
-                </a>
+                </Link>
               </div>
             </div>
           </motion.div>
