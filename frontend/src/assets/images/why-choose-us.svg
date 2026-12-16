@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" fill="none" role="img" aria-labelledby="whyTitle whyDesc">
+  <title id="whyTitle">MediConnect Digital Care &amp; Verified Doctors</title>
+  <desc id="whyDesc">Illustration showing verified doctor profiles, secure patient records, and digital prescriptions.</desc>
+
+  <!-- Background Canvas -->
+  <rect width="640" height="480" rx="28" fill="#F1F5F9" />
+  <circle cx="160" cy="140" r="110" fill="#CCFBF1" opacity="0.65" />
+  <circle cx="490" cy="340" r="115" fill="#CCFBF1" opacity="0.5" />
+
+  <!-- Central Tablet / Portal Frame -->
+  <rect x="130" y="62" width="380" height="356" rx="24" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+  <!-- Top App Bar -->
+  <rect x="130" y="62" width="380" height="52" rx="24" fill="#0F766E" />
+  <rect x="130" y="92" width="380" height="22" fill="#0F766E" />
+  <circle cx="164" cy="88" r="10" fill="#CCFBF1" />
+  <path d="M160 88 H168 M164 84 V92" stroke="#0F766E" stroke-width="2.2" stroke-linecap="round" />
+  <rect x="184" y="82" width="110" height="12" rx="6" fill="#FFFFFF" opacity="0.95" />
+  <rect x="424" y="79" width="62" height="18" rx="9" fill="#CCFBF1" />
+
+  <!-- Verified Doctor Card Inside Portal -->
+  <rect x="158" y="136" width="324" height="92" rx="16" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5" />
+  <circle cx="204" cy="182" r="24" fill="#CCFBF1" />
+  <!-- Simple Doctor Silhouette -->
+  <circle cx="204" cy="175" r="9" fill="#0F766E" />
+  <path d="M188 198 C188 190 195 186 204 186 C213 186 220 190 220 198" fill="#0F766E" />
+  <!-- Profile Lines -->
+  <rect x="242" y="160" width="136" height="12" rx="6" fill="#0F172A" opacity="0.85" />
+  <rect x="242" y="180" width="96" height="9" rx="4.5" fill="#64748B" opacity="0.55" />
+  <rect x="242" y="198" width="76" height="14" rx="7" fill="#CCFBF1" />
+  <!-- Verified Checkmark Pill -->
+  <circle cx="448" cy="182" r="16" fill="#0F766E" />
+  <path d="M441 182 L446 187 L456 177" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Digital Prescription & Schedule Row -->
+  <rect x="158" y="246" width="154" height="142" rx="16" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.5" />
+  <rect x="176" y="266" width="36" height="36" rx="10" fill="#0F766E" />
+  <path d="M188 284 H200 M194 278 V290" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+  <rect x="176" y="316" width="108" height="10" rx="5" fill="#0F172A" opacity="0.8" />
+  <rect x="176" y="334" width="84" height="8" rx="4" fill="#0F766E" opacity="0.5" />
+  <rect x="176" y="354" width="114" height="16" rx="8" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.5" />
+
+  <!-- Encrypted Patient Record Card -->
+  <rect x="328" y="246" width="154" height="142" rx="16" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5" />
+  <rect x="346" y="266" width="36" height="36" rx="10" fill="#CCFBF1" />
+  <!-- Padlock Icon -->
+  <rect x="357" y="282" width="14" height="11" rx="2.5" fill="#0F766E" />
+  <path d="M360 282 V279 C360 276.5 362 275 364 275 C366 275 368 276.5 368 279 V282" stroke="#0F766E" stroke-width="2" />
+  <rect x="346" y="316" width="110" height="10" rx="5" fill="#0F172A" opacity="0.8" />
+  <rect x="346" y="334" width="78" height="8" rx="4" fill="#94A3B8" opacity="0.7" />
+  <rect x="346" y="354" width="92" height="16" rx="8" fill="#CCFBF1" />
+
+  <!-- Floating Calendar Card (Top Left) -->
+  <rect x="44" y="168" width="128" height="104" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+  <rect x="44" y="168" width="128" height="30" rx="16" fill="#CCFBF1" />
+  <rect x="44" y="186" width="128" height="12" fill="#CCFBF1" />
+  <rect x="64" y="212" width="22" height="18" rx="5" fill="#E2E8F0" />
+  <rect x="97" y="212" width="22" height="18" rx="5" fill="#0F766E" />
+  <rect x="130" y="212" width="22" height="18" rx="5" fill="#E2E8F0" />
+  <rect x="64" y="238" width="22" height="18" rx="5" fill="#E2E8F0" />
+  <rect x="97" y="238" width="22" height="18" rx="5" fill="#E2E8F0" />
+  <rect x="130" y="238" width="22" height="18" rx="5" fill="#CCFBF1" />
+
+  <!-- Floating Care Badge (Bottom Right) -->
+  <rect x="464" y="314" width="132" height="72" rx="16" fill="#0F172A" />
+  <circle cx="496" cy="350" r="14" fill="#0F766E" />
+  <path d="M490 350 L494 354 L502 346" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="520" y="339" width="58" height="8" rx="4" fill="#FFFFFF" />
+  <rect x="520" y="354" width="42" height="7" rx="3.5" fill="#94A3B8" />
+</svg>
