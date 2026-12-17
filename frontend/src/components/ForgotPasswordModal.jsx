@@ -1,26 +1,35 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CheckCircle2, Mail, X } from 'lucide-react'
+import { sendPasswordResetEmail } from 'firebase/auth'
+import { AlertCircle, CheckCircle2, Loader2, Mail, X } from 'lucide-react'
 import FormInput from './FormInput'
+import {
+  auth,
+  getFirebaseAuthErrorMessage,
+  getMissingFirebaseClientEnv,
+  isFirebaseClientConfigured,
+} from '../config/firebase'
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function ForgotPasswordDialog({ onClose, initialEmail }) {
   const [email, setEmail] = useState(initialEmail)
   const [error, setError] = useState('')
+  const [submitError, setSubmitError] = useState('')
+  const [isSending, setIsSending] = useState(false)
   const [submittedEmail, setSubmittedEmail] = useState('')
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !isSending) {
         onClose()
       }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
+  }, [onClose, isSending])
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
     const trimmedEmail = email.trim()
 
@@ -33,9 +42,26 @@ function ForgotPasswordDialog({ onClose, initialEmail }) {
       return
     }
 
+    if (!isFirebaseClientConfigured() || !auth) {
+      const missing = getMissingFirebaseClientEnv().join(', ')
+      setSubmitError(
+        `Firebase Web SDK is not configured. Missing in frontend/.env: ${missing}`
+      )
+      return
+    }
+
     setError('')
-    // TODO: Connect Firebase sendPasswordResetEmail(auth, trimmedEmail) here.
-    setSubmittedEmail(trimmedEmail)
+    setSubmitError('')
+    setIsSending(true)
+
+    try {
+      await sendPasswordResetEmail(auth, trimmedEmail)
+      setSubmittedEmail(trimmedEmail)
+    } catch (err) {
+      setSubmitError(getFirebaseAuthErrorMessage(err))
+    } finally {
+      setIsSending(false)
+    }
   }
 
   return (
@@ -50,7 +76,9 @@ function ForgotPasswordDialog({ onClose, initialEmail }) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        onClick={onClose}
+        onClick={() => {
+          if (!isSending) onClose()
+        }}
         className="fixed inset-0 bg-[#0F172A]/50 backdrop-blur-xs"
       />
 
@@ -78,8 +106,9 @@ function ForgotPasswordDialog({ onClose, initialEmail }) {
           <button
             type="button"
             onClick={onClose}
+            disabled={isSending}
             aria-label="Close password reset dialog"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-[#0F172A] hover:bg-slate-100 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-[#0F172A] hover:bg-slate-100 transition-colors cursor-pointer disabled:opacity-50"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -93,14 +122,13 @@ function ForgotPasswordDialog({ onClose, initialEmail }) {
                 aria-hidden="true"
               />
               <div className="text-sm text-[#0F172A]">
-                <p className="font-semibold">Reset request prepared</p>
+                <p className="font-semibold">Password reset email sent</p>
                 <p className="mt-1 text-slate-600 leading-relaxed">
-                  Validation passed for{' '}
+                  If an account exists for{' '}
                   <span className="font-medium text-[#0F172A]">
                     {submittedEmail}
                   </span>
-                  . Connect Firebase Authentication to send live password reset
-                  emails.
+                  , a Firebase password reset link has been sent to your inbox.
                 </p>
               </div>
             </div>
@@ -116,8 +144,8 @@ function ForgotPasswordDialog({ onClose, initialEmail }) {
         ) : (
           <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
             <p className="text-sm text-slate-600 leading-relaxed">
-              Enter the email address associated with your MediConnect account.
-              Once connected to Firebase Auth, a reset link will be sent there.
+              Enter the email address associated with your MediConnect account
+              and we&apos;ll send you a password reset link.
             </p>
 
             <FormInput
@@ -129,6 +157,7 @@ function ForgotPasswordDialog({ onClose, initialEmail }) {
               onChange={(e) => {
                 setEmail(e.target.value)
                 if (error) setError('')
+                if (submitError) setSubmitError('')
               }}
               placeholder="you@example.com"
               icon={Mail}
@@ -137,21 +166,44 @@ function ForgotPasswordDialog({ onClose, initialEmail }) {
               required
             />
 
+            <AnimatePresence>
+              {submitError && (
+                <motion.div
+                  role="alert"
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  className="rounded-xl bg-rose-50 border border-rose-200 p-3 flex items-start gap-2.5 text-xs font-medium text-rose-700"
+                >
+                  <AlertCircle
+                    className="w-4 h-4 shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <span>{submitError}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             <div className="flex items-center justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                disabled={isSending}
+                className="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50"
               >
                 Cancel
               </button>
               <motion.button
                 type="submit"
-                whileHover={{ y: -1 }}
-                whileTap={{ scale: 0.98 }}
-                className="px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer"
+                disabled={isSending}
+                whileHover={isSending ? undefined : { y: -1 }}
+                whileTap={isSending ? undefined : { scale: 0.98 }}
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                Send Reset Link
+                {isSending && (
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                )}
+                {isSending ? 'Sending...' : 'Send Reset Link'}
               </motion.button>
             </div>
           </form>

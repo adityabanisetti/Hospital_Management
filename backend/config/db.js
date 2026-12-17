@@ -60,7 +60,7 @@ async function testConnection() {
   } catch (err) {
     return {
       connected: false,
-      error: err.message,
+      error: err.message || err.code || 'Unable to connect to MySQL',
     };
   }
 }
