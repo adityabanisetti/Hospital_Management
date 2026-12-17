@@ -1,0 +1,7 @@
+core.editor="C:\Users\HP\AppData\Local\Programs\Microsoft VS Code\bin\code" --wait
+user.email=adityabanisetti14@gmail.com
+user.name=adityabanisetti
+filter.lfs.clean=git-lfs clean -- %f
+filter.lfs.smudge=git-lfs smudge -- %f
+filter.lfs.process=git-lfs filter-process
+filter.lfs.required=true
