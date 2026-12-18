@@ -1,0 +1,89 @@
+import { motion } from 'framer-motion'
+import { Calendar, CheckCircle2, Clock } from 'lucide-react'
+
+function DashboardOverviewCards({ appointments = [], isLoading, apiPending }) {
+  const totalCount = appointments.length
+  const upcomingCount = appointments.filter((item) => {
+    const s = String(item.status || '').toLowerCase()
+    return s === 'upcoming' || s === 'confirmed' || s === 'pending' || s === 'scheduled'
+  }).length
+  const completedCount = appointments.filter(
+    (item) => String(item.status || '').toLowerCase() === 'completed'
+  ).length
+
+  const stats = [
+    {
+      label: 'Total Appointments',
+      value: apiPending ? '—' : totalCount,
+      subtitle: apiPending
+        ? 'Awaiting appointments API'
+        : 'All recorded visits',
+      icon: Calendar,
+      accentBg: 'bg-[#EFF6FF]',
+      accentText: 'text-[#2563EB]',
+    },
+    {
+      label: 'Upcoming Appointments',
+      value: apiPending ? '—' : upcomingCount,
+      subtitle: apiPending
+        ? 'Awaiting appointments API'
+        : 'Scheduled consultations',
+      icon: Clock,
+      accentBg: 'bg-[#DBEAFE]',
+      accentText: 'text-[#1D4ED8]',
+    },
+    {
+      label: 'Completed Appointments',
+      value: apiPending ? '—' : completedCount,
+      subtitle: apiPending
+        ? 'Awaiting appointments API'
+        : 'Past consultations',
+      icon: CheckCircle2,
+      accentBg: 'bg-sky-50',
+      accentText: 'text-sky-700',
+    },
+  ]
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+      {stats.map((stat, index) => {
+        const Icon = stat.icon
+        return (
+          <motion.article
+            key={stat.label}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: index * 0.06 }}
+            whileHover={{ y: -3 }}
+            className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md transition-shadow"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  {stat.label}
+                </p>
+                {isLoading ? (
+                  <div className="mt-3 h-8 w-16 rounded-lg bg-slate-100 animate-pulse" />
+                ) : (
+                  <p className="mt-2 text-3xl font-bold text-[#0F172A]">
+                    {stat.value}
+                  </p>
+                )}
+              </div>
+
+              <span
+                className={`w-11 h-11 rounded-xl ${stat.accentBg} ${stat.accentText} flex items-center justify-center shrink-0`}
+              >
+                <Icon className="w-5 h-5" aria-hidden="true" />
+              </span>
+            </div>
+
+            <p className="mt-3 text-xs text-slate-500">{stat.subtitle}</p>
+          </motion.article>
+        )
+      })}
+    </div>
+  )
+}
+
+export default DashboardOverviewCards
