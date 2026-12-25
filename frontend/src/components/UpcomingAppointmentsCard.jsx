@@ -1,36 +1,27 @@
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
-  AlertCircle,
   CalendarCheck,
   CalendarPlus,
   Clock,
-  RefreshCw,
+  Eye,
   Stethoscope,
 } from 'lucide-react'
 
 const statusStyles = {
   confirmed: 'bg-[#DBEAFE] text-[#1D4ED8]',
   scheduled: 'bg-[#DBEAFE] text-[#1D4ED8]',
-  upcoming: 'bg-[#DBEAFE] text-[#1D4ED8]',
+  upcoming: 'bg-[#CCFBF1]/80 text-[#0F766E]',
   pending: 'bg-amber-50 text-amber-700 border border-amber-200/70',
   completed: 'bg-emerald-50 text-emerald-700',
   cancelled: 'bg-rose-50 text-rose-700',
 }
 
-function formatDateTime(dateValue, timeValue) {
-  if (!dateValue && !timeValue) return 'Schedule pending'
-  if (dateValue && timeValue) return `${dateValue} • ${timeValue}`
-  return dateValue || timeValue
-}
-
 function UpcomingAppointmentsCard({
   appointments = [],
-  isLoading,
-  error,
-  apiPending,
-  onRetry,
-  onBookAppointment,
-  onViewAll,
+  onViewDetails,
+  viewAllTo = '/patient/appointments',
+  bookTo = '/patient/book-appointment',
 }) {
   const upcoming = appointments.filter((item) => {
     const s = String(item.status || '').toLowerCase()
@@ -41,12 +32,12 @@ function UpcomingAppointmentsCard({
     <motion.section
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: 0.12 }}
+      transition={{ duration: 0.4, delay: 0.1 }}
       className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 flex flex-col"
     >
       <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
         <div className="flex items-center gap-2.5">
-          <span className="w-9 h-9 rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
+          <span className="w-9 h-9 rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0">
             <CalendarCheck className="w-4.5 h-4.5" aria-hidden="true" />
           </span>
           <div>
@@ -59,75 +50,16 @@ function UpcomingAppointmentsCard({
           </div>
         </div>
 
-        {onViewAll && (
-          <button
-            type="button"
-            onClick={onViewAll}
-            className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline cursor-pointer"
-          >
-            View All
-          </button>
-        )}
+        <Link
+          to={viewAllTo}
+          className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline shrink-0"
+        >
+          View All
+        </Link>
       </div>
 
       <div className="mt-4 flex-1">
-        {isLoading ? (
-          <div className="space-y-3">
-            {[1, 2].map((skeleton) => (
-              <div
-                key={skeleton}
-                className="h-20 rounded-xl bg-slate-100 animate-pulse"
-              />
-            ))}
-          </div>
-        ) : apiPending ? (
-          <div className="rounded-xl bg-[#EFF6FF]/60 border border-[#BFDBFE] p-5 text-center">
-            <CalendarPlus
-              className="w-8 h-8 text-[#2563EB] mx-auto mb-2.5"
-              aria-hidden="true"
-            />
-            <p className="text-sm font-semibold text-[#0F172A]">
-              Appointments API Not Yet Connected
-            </p>
-            <p className="mt-1 text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
-              This section is ready to load live MySQL appointments once{' '}
-              <code className="px-1.5 py-0.5 rounded bg-white text-[#1D4ED8] font-mono">
-                GET /api/appointments/my
-              </code>{' '}
-              is added to the backend.
-            </p>
-            {onBookAppointment && (
-              <button
-                type="button"
-                onClick={onBookAppointment}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition-colors cursor-pointer"
-              >
-                <CalendarPlus className="w-3.5 h-3.5" aria-hidden="true" />
-                Open Booking Form
-              </button>
-            )}
-          </div>
-        ) : error ? (
-          <div className="rounded-xl bg-rose-50 border border-rose-200 p-4 flex items-start justify-between gap-3">
-            <div className="flex items-start gap-2.5 text-xs text-rose-800">
-              <AlertCircle
-                className="w-4 h-4 text-rose-600 shrink-0 mt-0.5"
-                aria-hidden="true"
-              />
-              <span>{error}</span>
-            </div>
-            {onRetry && (
-              <button
-                type="button"
-                onClick={onRetry}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 hover:underline shrink-0 cursor-pointer"
-              >
-                <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-                Retry
-              </button>
-            )}
-          </div>
-        ) : upcoming.length === 0 ? (
+        {upcoming.length === 0 ? (
           <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-6 text-center">
             <CalendarCheck
               className="w-8 h-8 text-slate-400 mx-auto mb-2"
@@ -139,16 +71,13 @@ function UpcomingAppointmentsCard({
             <p className="mt-1 text-xs text-slate-500">
               Book a visit with a specialist to see your upcoming schedule here.
             </p>
-            {onBookAppointment && (
-              <button
-                type="button"
-                onClick={onBookAppointment}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition-colors cursor-pointer"
-              >
-                <CalendarPlus className="w-3.5 h-3.5" aria-hidden="true" />
-                Book Appointment
-              </button>
-            )}
+            <Link
+              to={bookTo}
+              className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition-colors"
+            >
+              <CalendarPlus className="w-3.5 h-3.5" aria-hidden="true" />
+              Book Appointment
+            </Link>
           </div>
         ) : (
           <ul className="space-y-3">
@@ -168,28 +97,42 @@ function UpcomingAppointmentsCard({
                     </span>
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-[#0F172A] truncate">
-                        {appt.doctor_name || appt.doctorName || 'Assigned Doctor'}
+                        {appt.doctor_name || 'Assigned Doctor'}
                       </p>
-                      <p className="text-xs text-slate-500 truncate">
-                        {appt.department || 'General Department'}
+                      <p className="text-xs font-medium text-[#0F766E] truncate">
+                        {appt.specialization ||
+                          appt.department ||
+                          'General Medicine'}
                       </p>
                       <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-slate-600">
-                        <Clock className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
+                        <Clock
+                          className="w-3.5 h-3.5 text-[#2563EB] shrink-0"
+                          aria-hidden="true"
+                        />
                         <span>
-                          {formatDateTime(
-                            appt.appointment_date || appt.date,
-                            appt.appointment_time || appt.time
-                          )}
+                          {appt.appointment_date} • {appt.appointment_time}
                         </span>
                       </p>
                     </div>
                   </div>
 
-                  <span
-                    className={`self-start sm:self-center px-3 py-1 rounded-full text-xs font-semibold capitalize ${badgeClass}`}
-                  >
-                    {appt.status || 'Pending'}
-                  </span>
+                  <div className="flex items-center gap-2 sm:flex-col sm:items-end shrink-0">
+                    <span
+                      className={`px-3 py-1 rounded-full text-xs font-semibold capitalize ${badgeClass}`}
+                    >
+                      {appt.status || 'Pending'}
+                    </span>
+                    {onViewDetails && (
+                      <button
+                        type="button"
+                        onClick={() => onViewDetails(appt)}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline cursor-pointer"
+                      >
+                        <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                        View Details
+                      </button>
+                    )}
+                  </div>
                 </li>
               )
             })}

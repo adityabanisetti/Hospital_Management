@@ -21,7 +21,8 @@ import {
   getFirebaseAuthErrorMessage,
   isFirebaseClientConfigured,
 } from '../config/firebase'
-import { registerPatientProfile } from '../services/api'
+
+const SESSION_KEY = 'mediconnect_patient_session'
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const passwordStrengthRegex = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/
@@ -156,23 +157,29 @@ function Register() {
 
     setIsSubmitting(true)
     try {
+      const trimmedEmail = values.email.trim()
+      const trimmedName = values.fullName.trim()
       const credential = await createUserWithEmailAndPassword(
         auth,
-        values.email.trim(),
+        trimmedEmail,
         values.password
       )
-      const idToken = await credential.user.getIdToken()
-      await registerPatientProfile({
-        idToken,
-        full_name: values.fullName.trim(),
-      })
+      try {
+        sessionStorage.setItem(
+          SESSION_KEY,
+          JSON.stringify({
+            id: credential.user.uid,
+            full_name: trimmedName,
+            email: credential.user.email || trimmedEmail,
+            role: 'patient',
+          })
+        )
+      } catch {
+        // Ignore storage errors
+      }
       navigate('/patient/dashboard', { replace: true })
     } catch (err) {
-      setAuthError(
-        err?.status !== undefined
-          ? err.message || 'Unable to save your patient profile on the server.'
-          : getFirebaseAuthErrorMessage(err)
-      )
+      setAuthError(getFirebaseAuthErrorMessage(err))
     } finally {
       setIsSubmitting(false)
     }

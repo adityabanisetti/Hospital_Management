@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { signInWithEmailAndPassword, signOut } from 'firebase/auth'
+import { signInWithEmailAndPassword } from 'firebase/auth'
 import {
   AlertCircle,
   ArrowRight,
@@ -19,7 +19,8 @@ import {
   getFirebaseAuthErrorMessage,
   isFirebaseClientConfigured,
 } from '../config/firebase'
-import { fetchCurrentUserProfile } from '../services/api'
+
+const SESSION_KEY = 'mediconnect_patient_session'
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -100,41 +101,32 @@ function Login() {
         trimmedEmail,
         values.password
       )
-      const idToken = await credential.user.getIdToken()
-      const response = await fetchCurrentUserProfile(idToken)
-      const profile = response?.user
 
-      if (!profile) {
-        await signOut(auth).catch(() => {})
-        setAuthError(
-          'Your account signed in, but your hospital profile could not be loaded.'
-        )
-        return
-      }
-
-      if (profile.role && profile.role !== role) {
-        await signOut(auth).catch(() => {})
-        setAuthError(
-          `This account is registered as "${profile.role}". Please switch the role selector to sign in.`
-        )
-        return
-      }
-
-      if (profile.role === 'patient') {
+      if (role === 'patient') {
+        try {
+          sessionStorage.setItem(
+            SESSION_KEY,
+            JSON.stringify({
+              id: credential.user.uid,
+              full_name:
+                credential.user.displayName || trimmedEmail.split('@')[0],
+              email: credential.user.email || trimmedEmail,
+              role: 'patient',
+            })
+          )
+        } catch {
+          // Ignore storage errors
+        }
         navigate('/patient/dashboard', { replace: true })
         return
       }
 
       setStatusNotice({
-        role: profile.role,
-        email: profile.email || trimmedEmail,
+        role,
+        email: credential.user.email || trimmedEmail,
       })
     } catch (err) {
-      setAuthError(
-        err?.status !== undefined
-          ? err.message || 'Unable to verify your profile with the server.'
-          : getFirebaseAuthErrorMessage(err)
-      )
+      setAuthError(getFirebaseAuthErrorMessage(err))
     } finally {
       setIsSubmitting(false)
     }
