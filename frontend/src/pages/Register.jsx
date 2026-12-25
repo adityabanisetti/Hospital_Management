@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
+import { createUserWithEmailAndPassword } from 'firebase/auth'
 import {
   AlertCircle,
   ArrowRight,
   Info,
+  Loader2,
   Lock,
   Mail,
   ShieldCheck,
@@ -14,6 +16,12 @@ import {
 import AuthLayout from '../components/AuthLayout'
 import RoleSelector from '../components/RoleSelector'
 import FormInput from '../components/FormInput'
+import {
+  auth,
+  getFirebaseAuthErrorMessage,
+  isFirebaseClientConfigured,
+} from '../config/firebase'
+import { registerPatientProfile } from '../services/api'
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const passwordStrengthRegex = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/
@@ -59,6 +67,7 @@ function validateRegisterFields(values, role) {
 }
 
 function Register() {
+  const navigate = useNavigate()
   const [role, setRole] = useState('patient')
   const [values, setValues] = useState({
     fullName: '',
@@ -70,14 +79,17 @@ function Register() {
   })
   const [errors, setErrors] = useState({})
   const [touched, setTouched] = useState({})
-  const [readyNotice, setReadyNotice] = useState(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [authError, setAuthError] = useState('')
+  const [statusNotice, setStatusNotice] = useState(null)
 
   const handleFieldChange = (event) => {
     const { name, type, value, checked } = event.target
     const nextValue = type === 'checkbox' ? checked : value
     const nextValues = { ...values, [name]: nextValue }
     setValues(nextValues)
-    setReadyNotice(null)
+    setAuthError('')
+    setStatusNotice(null)
 
     if (touched[name] || name === 'acceptTerms') {
       const nextErrors = validateRegisterFields(nextValues, role)
@@ -100,13 +112,14 @@ function Register() {
 
   const handleRoleChange = (nextRole) => {
     setRole(nextRole)
-    setReadyNotice(null)
+    setAuthError('')
+    setStatusNotice(null)
     if (nextRole !== 'doctor') {
       setErrors((prev) => ({ ...prev, specialization: undefined }))
     }
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
     const validationErrors = validateRegisterFields(values, role)
     setTouched({
@@ -118,19 +131,51 @@ function Register() {
       acceptTerms: true,
     })
     setErrors(validationErrors)
+    setAuthError('')
+    setStatusNotice(null)
 
     if (Object.keys(validationErrors).length > 0) {
       return
     }
 
-    // TODO: Integrate Firebase Authentication & user profile persistence here:
-    // 1. Call createUserWithEmailAndPassword(auth, values.email.trim(), values.password)
-    // 2. Store role (`role`), `fullName`, and optional `specialization` in Firestore/backend.
-    setReadyNotice({
-      role,
-      fullName: values.fullName.trim(),
-      email: values.email.trim(),
-    })
+    if (role !== 'patient') {
+      setStatusNotice({
+        role,
+        fullName: values.fullName.trim(),
+        email: values.email.trim(),
+      })
+      return
+    }
+
+    if (!isFirebaseClientConfigured() || !auth) {
+      setAuthError(
+        'Firebase Authentication is not configured. Check your frontend environment variables.'
+      )
+      return
+    }
+
+    setIsSubmitting(true)
+    try {
+      const credential = await createUserWithEmailAndPassword(
+        auth,
+        values.email.trim(),
+        values.password
+      )
+      const idToken = await credential.user.getIdToken()
+      await registerPatientProfile({
+        idToken,
+        full_name: values.fullName.trim(),
+      })
+      navigate('/patient/dashboard', { replace: true })
+    } catch (err) {
+      setAuthError(
+        err?.status !== undefined
+          ? err.message || 'Unable to save your patient profile on the server.'
+          : getFirebaseAuthErrorMessage(err)
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -298,7 +343,23 @@ function Register() {
         </div>
 
         <AnimatePresence>
-          {readyNotice && (
+          {authError && (
+            <motion.div
+              role="alert"
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              className="rounded-xl bg-rose-50 border border-rose-200 p-3.5 flex items-start gap-3 text-sm text-rose-800"
+            >
+              <AlertCircle
+                className="w-5 h-5 text-rose-600 shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <span>{authError}</span>
+            </motion.div>
+          )}
+
+          {statusNotice && (
             <motion.div
               role="status"
               initial={{ opacity: 0, y: -6 }}
@@ -312,15 +373,16 @@ function Register() {
               />
               <div>
                 <p className="font-semibold">
-                  Registration details validated ({readyNotice.role})
+                  Self-registration is currently for Patient accounts
                 </p>
                 <p className="mt-0.5 text-xs text-slate-600 leading-relaxed">
-                  Account setup for{' '}
+                  Please contact your hospital administrator to provision a{' '}
+                  <span className="capitalize">{statusNotice.role}</span>{' '}
+                  account for{' '}
                   <span className="font-medium text-[#0F172A]">
-                    {readyNotice.fullName}
-                  </span>{' '}
-                  ({readyNotice.email}) is ready for Firebase Authentication
-                  integration.
+                    {statusNotice.email}
+                  </span>
+                  .
                 </p>
               </div>
             </motion.div>
@@ -329,12 +391,22 @@ function Register() {
 
         <motion.button
           type="submit"
-          whileHover={{ y: -1 }}
-          whileTap={{ scale: 0.99 }}
-          className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
+          disabled={isSubmitting}
+          whileHover={isSubmitting ? undefined : { y: -1 }}
+          whileTap={isSubmitting ? undefined : { scale: 0.99 }}
+          className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] disabled:opacity-60 text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
         >
-          Create Account
-          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          {isSubmitting ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              Creating Account...
+            </>
+          ) : (
+            <>
+              Create Account
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </>
+          )}
         </motion.button>
       </form>
 

@@ -10,6 +10,8 @@ import { AnimatePresence, MotionConfig } from 'framer-motion'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import PatientDashboard from './pages/PatientDashboard'
+import ProtectedPatientRoute from './components/ProtectedPatientRoute'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -30,6 +32,9 @@ function AnimatedRoutes() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route element={<ProtectedPatientRoute />}>
+          <Route path="/patient/dashboard" element={<PatientDashboard />} />
+        </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AnimatePresence>

@@ -7,7 +7,9 @@ import { fetchCurrentUserProfile } from '../services/api'
 
 function ProtectedPatientRoute() {
   const navigate = useNavigate()
-  const [status, setStatus] = useState('checking') // 'checking' | 'authorized' | 'unauthenticated' | 'forbidden' | 'error'
+  const [status, setStatus] = useState(() =>
+    isFirebaseClientConfigured() && auth ? 'checking' : 'unauthenticated'
+  ) // 'checking' | 'authorized' | 'unauthenticated' | 'forbidden' | 'error'
   const [patient, setPatient] = useState(null)
   const [idToken, setIdToken] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
@@ -56,7 +58,6 @@ function ProtectedPatientRoute() {
 
   useEffect(() => {
     if (!isFirebaseClientConfigured() || !auth) {
-      setStatus('unauthenticated')
       return undefined
     }
 
